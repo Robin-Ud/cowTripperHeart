@@ -137,4 +137,93 @@ class RouteTrackerTest {
         comRota()
         assertEquals(TrackResult(false, false, null), tracker.onPosition(Double.NaN, 0.0))
     }
+
+    @Test
+    fun `parada alcançada sai da lista e pede rota nova`() {
+        comRota()
+        assertTrue(tracker.addStop(latOf(1000.0), lonOf(500.0), "Padaria"))
+        assertTrue(tracker.onPosition(latOf(0.0), lonOf(0.0)).needsRoute)
+        assertTrue(tracker.deliver(tracker.newRequestId(), syntheticRoute()))
+        clock.ms = 20_000
+        val r = tracker.onPosition(latOf(1000.0), lonOf(460.0))
+        assertEquals("Padaria", r.stopReached)
+        assertTrue(r.needsRoute)
+        assertFalse(r.arrived)
+        assertNull(r.navState)
+        assertTrue(tracker.routeStops().isEmpty())
+        assertNull(tracker.onPosition(latOf(1000.0), lonOf(460.0)).stopReached)
+    }
+
+    @Test
+    fun `parada longe de 60 m não é alcançada`() {
+        comRota()
+        tracker.addStop(latOf(1000.0), lonOf(500.0), "Padaria")
+        tracker.deliver(tracker.newRequestId(), syntheticRoute())
+        clock.ms = 20_000
+        assertNull(tracker.onPosition(latOf(1000.0), lonOf(420.0)).stopReached)
+        assertEquals(listOf("Padaria"), tracker.stopNames())
+    }
+
+    @Test
+    fun `chegada pelo traçado é ignorada com paradas`() {
+        tracker.setDestination(latOf(2100.0), lonOf(1000.0))
+        tracker.addStop(latOf(0.0), lonOf(5000.0), "Longe")
+        assertTrue(tracker.deliver(tracker.newRequestId(), syntheticRoute()))
+        assertFalse(tracker.onPosition(latOf(1990.0), lonOf(1000.0)).arrived)
+    }
+
+    @Test
+    fun `limite de 11 paradas`() {
+        tracker.setDestination(latOf(2000.0), lonOf(1000.0))
+        repeat(11) { assertTrue(tracker.addStop(latOf(100.0 * it), lonOf(3000.0), "P$it")) }
+        assertFalse(tracker.addStop(latOf(0.0), lonOf(3000.0), "extra"))
+        assertEquals(11, tracker.routeStops().size)
+    }
+
+    @Test
+    fun `parada sem destino é recusada`() {
+        assertFalse(tracker.addStop(latOf(0.0), lonOf(0.0), "A"))
+        assertFalse(tracker.removeNextStop())
+    }
+
+    @Test
+    fun `trocar o plano descarta a rota e pede cálculo`() {
+        comRota()
+        val velha = tracker.newRequestId()
+        tracker.setPlan(
+            listOf(Stop(latOf(500.0), lonOf(0.0), "A"), Stop(latOf(1000.0), lonOf(300.0), "B")),
+            latOf(2000.0),
+            lonOf(1000.0),
+        )
+        assertFalse(tracker.deliver(velha, syntheticRoute()))
+        assertEquals(listOf("A", "B"), tracker.stopNames())
+        assertTrue(tracker.onPosition(latOf(0.0), lonOf(0.0)).needsRoute)
+    }
+
+    @Test
+    fun `plano corta em 11 paradas`() {
+        tracker.setPlan(List(15) { Stop(latOf(0.0), lonOf(3000.0 + it), "P$it") }, latOf(2000.0), lonOf(1000.0))
+        assertEquals(11, tracker.routeStops().size)
+    }
+
+    @Test
+    fun `tirar a próxima parada descarta a rota e pede cálculo`() {
+        comRota()
+        tracker.addStop(latOf(500.0), lonOf(0.0), "A")
+        tracker.deliver(tracker.newRequestId(), syntheticRoute())
+        assertTrue(tracker.removeNextStop())
+        assertTrue(tracker.routeStops().isEmpty())
+        assertTrue(tracker.onPosition(latOf(0.0), lonOf(0.0)).needsRoute)
+    }
+
+    @Test
+    fun `novo destino e limpar esquecem as paradas`() {
+        comRota()
+        tracker.addStop(latOf(500.0), lonOf(0.0), "A")
+        tracker.setDestination(latOf(500.0), lonOf(0.0))
+        assertTrue(tracker.routeStops().isEmpty())
+        tracker.addStop(latOf(100.0), lonOf(0.0), "B")
+        tracker.clear()
+        assertTrue(tracker.routeStops().isEmpty())
+    }
 }
