@@ -1,0 +1,77 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Builds antigos do mesmo branch são cancelados (o minuto do macOS custa 10x o do Linux).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  linux:
+    name: testes jvm, lint e segredos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: check (testes jvm, ktlint, arquitetura)
+        run: ./gradlew check
+      - name: relatório de cobertura
+        run: ./gradlew koverXmlReport
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorios-jvm
+          path: |
+            core/build/reports/tests
+            core/build/reports/kover
+          retention-days: 7
+      - name: segredos (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: DCO (todo commit do PR assinado)
+        if: github.event_name == 'pull_request'
+        run: scripts/checaDco.sh "origin/${{ github.base_ref }}..HEAD"
+
+  ios:
+    name: ios (xcframework e fumaça do swift)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: testes do simulador iOS
+        run: ./gradlew :core:iosSimulatorArm64Test
+      - name: xcframework
+        run: ./gradlew :core:assembleCowHeartReleaseXCFramework
+      - name: fumaça do swift (confere nomes e tipos da API contra o framework)
+        run: |
+          set -euo pipefail
+          slice="$(find core/build/XCFrameworks/release/CowHeart.xcframework -maxdepth 1 -type d -name '*simulator*' | head -n 1)"
+          test -n "$slice" || { echo "slice do simulador não encontrado"; exit 1; }
+          xcrun --sdk iphonesimulator swiftc -typecheck \
+            -target arm64-apple-ios15.0-simulator \
+            -F "$slice" iosSmoke/Smoke.swift
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CowHeart.xcframework
+          path: core/build/XCFrameworks/release/CowHeart.xcframework
+          retention-days: 7
