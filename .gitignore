@@ -19,3 +19,6 @@ local.properties
 *.keystore
 .env
 .personal/
+
+# ferramentas locais do assistente (worktrees e configuração)
+.claude/
