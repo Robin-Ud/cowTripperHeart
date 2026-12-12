@@ -32,7 +32,7 @@ Veja [docs/arquitetura.md](docs/arquitetura.md).
 ```
 
 Precisa de um JDK 17 ou superior (com `javac`). O XCFramework só compila no macOS:
-`./gradlew :core:assembleCowHeartXCFramework`. No Linux o CI do macOS faz isso por você.
+`./gradlew :core:assembleCowHeartReleaseXCFramework`. No Linux o CI do macOS faz isso por você.
 
 ## Contribuir
 
