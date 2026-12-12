@@ -7,4 +7,7 @@ public interface HeartClock {
 
     /** Hora local, para o relógio do painel. */
     public fun timeOfDay(): TimeOfDay
+
+    /** Dorme [ms] ms, bloqueando. Só os caminhos de rede usam (intervalo entre consultas ao Nominatim). */
+    public fun sleepMs(ms: Long)
 }

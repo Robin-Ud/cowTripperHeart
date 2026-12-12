@@ -4,6 +4,8 @@ import br.com.cowdash.heart.HeartListener
 import br.com.cowdash.heart.platform.DashCrypto
 import br.com.cowdash.heart.platform.DashTransport
 import br.com.cowdash.heart.platform.HeartClock
+import br.com.cowdash.heart.platform.HttpFetcher
+import br.com.cowdash.heart.platform.HttpResult
 import br.com.cowdash.heart.platform.LogSink
 import br.com.cowdash.heart.platform.TimeOfDay
 
@@ -22,6 +24,14 @@ class FakeClock(
     override fun nowMs(): Long = ms
 
     override fun timeOfDay(): TimeOfDay = time
+
+    /** Dormir só avança o relógio falso: o teste não espera de verdade. */
+    val sleeps = mutableListOf<Long>()
+
+    override fun sleepMs(ms: Long) {
+        sleeps.add(ms)
+        this.ms += ms
+    }
 }
 
 class FakeLog : LogSink {
@@ -65,5 +75,34 @@ class RecordingListener : HeartListener {
         retrying: Boolean,
     ) {
         rejections.add(Triple(code, attempt, retrying))
+    }
+}
+
+/** HTTP falso: responde por prefixo de URL e guarda todas as URLs pedidas, na ordem. */
+class FakeHttp : HttpFetcher {
+    val requested = mutableListOf<String>()
+    private val routes = mutableListOf<Pair<String, HttpResult>>()
+
+    fun on(
+        urlPrefix: String,
+        body: String,
+    ) {
+        routes.add(urlPrefix to HttpResult(body, null))
+    }
+
+    fun fail(
+        urlPrefix: String,
+        error: String,
+    ) {
+        routes.add(urlPrefix to HttpResult(null, error))
+    }
+
+    override fun get(
+        url: String,
+        timeoutMs: Int,
+    ): HttpResult {
+        requested.add(url)
+        return routes.firstOrNull { url.startsWith(it.first) }?.second
+            ?: HttpResult(null, "sem resposta falsa para $url")
     }
 }
