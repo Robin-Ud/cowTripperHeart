@@ -17,6 +17,13 @@ testada na moto está marcada.
 | `RouteManager.computeRoute` (OSRM) | `route/Osrm`, `route/RouteService` |
 | `Logger` (máscara), `LogRing` | `log/LogMask`, `LogRing`, `MaskedLogSink` |
 | `DashService.updateNav/sendNav/endNav` | `PanelNavigation` |
+| `RouteManager` (paradas, `locate`, `pointAt`, URL com `via`) | `nav/Stops`, `nav/RouteTracker`, `route/RouteLine`, `route/Osrm` |
+| `MotionSmoother`, `RouteFollower` | `nav/MotionSmoother`, `nav/RouteFollower` (via `CowHeart.mapPose`) |
+| `SpeedCameras` (sem o desenho) | `radar/SpeedCameras`, `radar/CameraDownload` |
+| `PoiService` (sem favoritos e recentes) | `poi/PoiSearch`, `poi/PoiLists`, `DashMessages.poiList` |
+| `PodProtocol`, `PodWriteQueue` | `protocol/pod/PodProtocol`, `protocol/pod/PodWriteQueue` |
+| `PodLinkState`, `PodLink` (só a lógica) | `pod/PodLinkState`, `pod/PodLink`, `pod/PodScreen`, `pod/SunNight` |
+| `TripRecorder` | `trip/TripRecorder` |
 
 ## Divergências deliberadas
 | # | Onde | Android | Aqui | Na moto? |
@@ -33,12 +40,23 @@ testada na moto está marcada.
 | 10 | recálculo: marcador "nunca" | `0` | `null` (com relógio falso começando em 0, `0` confundia) | não precisa |
 | 11 | texto com par substituto UTF-16 (emoji) | cada metade vira `?` | idem (preservado) | — |
 | 12 | `bearingDeg` desconhecido | NaN | `-1` | não precisa |
+| 13 | Pod em repouso (sem rota) | tela de bússola a cada 2 s | **relógio** (`50 HH MM` na troca de minuto) e ping a cada 2 s; a bússola é opção | **pendente** |
+| 14 | noite do Pod sem GPS | usava o Rio | hora local, noite das 18h às 6h (com GPS, o sol) | não precisa |
+| 15 | POI no Nominatim | até 3 consultas coladas | 1 s entre consultas, o mesmo limitador da busca | não precisa |
+| 16 | radar com rumo desconhecido | usava o rumo do mapa | não avisa | não precisa |
+| 17 | `MotionSmoother` | chave global A/B (`enabled`) | sem chave | não precisa |
+| 18 | POI sem GPS | lançava exceção | `Problem` "Sem GPS para procurar por perto." | não precisa |
+| 19 | vida da fachada | um serviço por app | uma `CowHeart` por app; Dash e Pod entram e saem dela | — |
+| 20 | chegada numa parada | rodava o guia na mesma leitura | devolve a parada e pede a rota seguinte na hora | não precisa |
+| 21 | base de radares com linha malformada | aceitava o que lia | recusa a base inteira (-1) e fica com a atual | não precisa |
+| 22 | primeiro salvamento do rolê | na primeira leitura | 60 s depois de começar | não precisa |
 
 ## Não portado
-Censo (endpoint externo e concorrência), paradas intermediárias, vídeo/projeção/RTP, Pod/BLE, música, ligações
-(só a mensagem `callState` e `callerBytes`), radares e POIs, feed/login, PIX/abertura, mapa e desenho,
-decifragem de telemetria no log (`logDecrypted`), `RouteFollower`, `MotionSmoother`, o espaçamento de 20 ms
-(responsabilidade do `DashTransport`).
+Censo (endpoint externo e concorrência), vídeo/projeção/RTP, música, ligações no Dash (só a mensagem `callState` e
+`callerBytes`; no Pod há o ícone de ligação), feed/login, PIX/abertura, desenho do mapa, do radar e da placa,
+`Stats` do teste de estresse, teste de telas do Pod, busca e GATT do Bluetooth (`BleScanLimiter`, `PodLink` além da
+lógica: é CoreBluetooth no app), arquivos (pareamento, radares, favoritos, recentes, viagens), decifragem de telemetria
+no log (`logDecrypted`) e o espaçamento de 20 ms (responsabilidade do `DashTransport`).
 
 ## Em relação ao `ios-if1`
 O `ios-if1` reimplementa busca, rota, guia e desvio em Swift (Photon + OSRM, `RouteGuidance`, `OffRouteMonitor`) e

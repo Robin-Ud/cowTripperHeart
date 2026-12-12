@@ -24,12 +24,22 @@ o `CHANGELOG` e o histórico do repositório de referência. Teste que cobre = n
 | Quadro do painel truncado derrubava o app | `DashFrameTest › parse nunca lanca excecao`, `DashSessionTest › lixo e quadro truncado...` |
 | Retorno velho alterava o estado (fila do Pod, rota) | `RouteTrackerTest › retorno velho é ignorado...`, `FachadaPontaAPontaTest › resposta de um pedido velho e ignorada` |
 | Dado pessoal no log (MAC, coordenadas, e-mail) | `LogMaskTest` |
+| PIN do Pod sumia numa rajada de telas (fila) | `PodWriteQueueTest › pin nao some numa rajada de telas`, `› essencial nunca e descartado e derruba a conexao` |
+| Escrita BLE presa travava o Pod | `PodWriteQueueTest › escrita presa destrava em 1500 ms` |
+| Tripper sem pareamento fechava em laço (status 19) | `PodLinkStateTest › tres quedas rapidas recusam o resume`, `PodLinkTest › tres quedas rapidas depois do resume perdem o pareamento` |
+| PIN aceitava letras e espaços | `PodProtocolTest › pin so com digitos`, `› pin corta em 6` |
+| Rotatória acima da saída 9 virava ícone errado | `PodProtocolTest › icones de rotatoria` |
+| Distância negativa deixava campo vazio no Pod | `PodProtocolTest › distancia negativa nao vira campo vazio` |
+| Nova busca do Pod sem espera crescente (issue #17) | `PodLinkTest › espera pela nova busca dobra a cada falha e zera depois de 10 s conectado` |
+| Túnel congelava a seta no Pod | `PodLinkTest › gps perdido por mais de 10 s mostra o alerta de sinal` |
+| Radar de quem cruza a rua avisava | `SpeedCamerasTest` (sentido e eixo) |
+| Parada intermediária fazia o guia ir ao destino | `RouteTrackerTest` (paradas) e `FachadaEtapa2Test › chegar numa parada avisa o app e pede a rota do trecho seguinte` |
 
 ## Fora do beta (existe no Android, não neste núcleo)
-Todos os bugs de Pod/Bluetooth (fila de escrita, PIN, status 19, limite de buscas BLE), vídeo e codificador
+Os bugs de Bluetooth que são do app (busca de aparelhos, limite de buscas BLE, GATT), vídeo e codificador
 (Xiaomi, MP4 corrompido), mapa e GPS do Android (reserva pela rede, vigia), permissões, atualização do app, PIX e
-abertura, arquivo de rolê, Relatar problema. Quando o Pod entrar (`protocol/pod/`), a lista de testes a portar é
-`PodWriteQueueTest`, `PodLinkStateTest`, `BleScanLimiterTest`, `RetryBackoffTest` e `PodProtocolTest`.
+abertura, Relatar problema. Os testes do Pod (`PodWriteQueueTest`, `PodLinkStateTest`, `RetryBackoffTest` e
+`PodProtocolTest`) já foram portados; o `BleScanLimiterTest` fica de fora porque a busca é do app.
 
 ## Bug conhecido do Android que este núcleo corrige
 O contador de recusas de autenticação nunca zerava no Android. Aqui zera por conexão e ao autenticar.

@@ -1,8 +1,9 @@
 # cowTripperHeart
 
 Núcleo em Kotlin Multiplatform do **Cow Dash**: o app que leva navegação ao painel Tripper Dash da
-Royal Enfield Himalayan 450. Aqui fica só a **lógica** (protocolo do painel, guia da rota, busca de
-destino, log). A interface é de cada app e não faz parte deste repositório.
+Royal Enfield Himalayan 450 e ao Tripper Pod das motos menores. Aqui fica só a **lógica** (protocolos do painel e do
+Pod, guia da rota, paradas, busca de destino, radares, rolê, log). A interface é de cada app e não faz parte deste
+repositório.
 
 Independente, sem vínculo com a Royal Enfield.
 
@@ -14,12 +15,17 @@ Independente, sem vínculo com a Royal Enfield.
 | Pacote | Faz |
 |---|---|
 | `protocol/dash` | quadro do painel (TLV), handshake RSA + sessão, abertura, setas, botões. Sem I/O. |
-| `nav` | tabela de setas, distâncias, guia da rota, política de recálculo. |
+| `protocol/pod` | pacotes do Tripper Pod (CRC-16) e fila de escrita BLE. Sem I/O. |
+| `pod` | conexão com o Pod (com ou sem PIN), tela, relógio em repouso, noite. |
+| `nav` | tabela de setas, distâncias, guia da rota, paradas, política de recálculo, suavizador e seguidor da rota. |
 | `search` | busca de destino (Photon/Nominatim), normalização, "aqui perto". |
-| `route` | rota pelo OSRM, com o rumo da moto. |
+| `route` | rota pelo OSRM, com o rumo da moto e as paradas. |
+| `radar` | base de radares, aviso à frente da moto e validação da base baixada. |
+| `poi` | pontos próximos (posto, restaurante...) e a lista que o painel escolhe. |
+| `trip` | gravação do rolê. |
 | `log` | anel de log com máscara de dados pessoais. |
-| `platform` | **portas** que cada plataforma implementa: transporte UDP, cripto, relógio, HTTP, posição. |
-| `CowHeart` | a fachada que o app chama. Uma instância por conexão. |
+| `platform` | **portas** que cada plataforma implementa: transporte UDP e BLE, cripto, relógio, agendador, HTTP, posição. |
+| `CowHeart` | a fachada que o app chama. Uma instância por app, atende o painel e o Pod. |
 
 Alvos: `jvm` (testes e Android no futuro) e `iosArm64` / `iosSimulatorArm64` (XCFramework `CowHeart`).
 Veja [docs/arquitetura.md](docs/arquitetura.md).
