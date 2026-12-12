@@ -140,4 +140,42 @@ class DashMessagesTest {
         assertEquals(false, 24 in ECHO_BUTTONS)
         assertEquals(17, ECHO_BUTTONS.size)
     }
+
+    private fun texts(tlvs: List<Tlv>) = tlvs.map { it.toString() }
+
+    // vetores derivados a mão do ofText do Java: grupo 05, id 2E/2F.., dados em latin1 com zero no fim
+    @Test
+    fun `lista de pontos proximos tem duas mensagens`() {
+        val msgs = DashMessages.poiList(10, listOf("Ab 10m", "C 1.2km"))
+        assertEquals(2, msgs.size)
+        assertEquals(listOf("05 2E [0A]"), texts(msgs[0]))
+        assertEquals(
+            listOf(
+                "05 2F [41 62 20 31 30 6D 00]",
+                "05 30 [43 20 31 2E 32 6B 6D 00]",
+                "05 31 [00]",
+                "05 32 [00]",
+                "05 33 [00]",
+            ),
+            texts(msgs[1]),
+        )
+    }
+
+    @Test
+    fun `lista de pontos proximos vazia manda zeros`() {
+        val msgs = DashMessages.poiList(13, emptyList())
+        assertEquals(listOf("05 2E [0D]"), texts(msgs[0]))
+        assertEquals(listOf("05 2F [00]", "05 30 [00]", "05 31 [00]", "05 32 [00]", "05 33 [00]"), texts(msgs[1]))
+    }
+
+    @Test
+    fun `lista de pontos proximos ignora rotulos alem do quinto e corta em 19`() {
+        val msgs = DashMessages.poiList(11, List(7) { "R$it" } + "")
+        assertEquals(5, msgs[1].size)
+        assertEquals("05 33 [52 34 00]", msgs[1][4].toString())
+        val longo = DashMessages.poiList(11, listOf("ABCDEFGHIJKLMNOPQRSTU"))[1][0]
+        assertEquals(20, longo.data.size)
+        assertEquals(0, longo.data[19].toInt())
+        assertEquals(0x53, longo.data[18].toInt())
+    }
 }

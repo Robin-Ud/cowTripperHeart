@@ -20,6 +20,8 @@ internal object DashMessages {
     private const val UNIT_KM_X10 = 16
     private const val CALLER_MAX = 19
     private const val STREET_MAX = 19
+    private const val POI_MAX = 5
+    private const val POI_LABEL_MAX = 19
 
     fun callState(state: Int): List<Tlv> = listOf(Tlv.ofByte(5, 0x21, state), Tlv.ofByte(5, 0x4D, 50))
 
@@ -91,6 +93,22 @@ internal object DashMessages {
 
     fun clock(time: TimeOfDay): Tlv =
         Tlv(6, 6, byteArrayOf(time.hour.toByte(), time.minute.toByte(), time.second.toByte()))
+
+    /**
+     * Lista de pontos próximos do [type] (10 posto, 11 restaurante, 12 Royal Enfield, 13 estacionamento): duas
+     * mensagens, a primeira com o tipo (05 2E) e a segunda com os 5 itens (05 2F–33), cada rótulo em até 19
+     * caracteres e o item sem rótulo com um byte 0. Rótulos além do quinto são ignorados.
+     */
+    fun poiList(
+        type: Int,
+        labels: List<String>,
+    ): List<List<Tlv>> =
+        listOf(
+            listOf(Tlv.ofByte(5, 0x2E, type)),
+            List(POI_MAX) { i ->
+                if (i < labels.size) Tlv.ofText(5, 0x2F + i, labels[i], POI_LABEL_MAX) else Tlv.ofByte(5, 0x2F + i, 0)
+            },
+        )
 
     /** Pede ao painel a chave RSA (início ou repetição da autenticação). */
     fun askAuth(): List<Tlv> = listOf(Tlv.ofByte(8, 4, 1))
