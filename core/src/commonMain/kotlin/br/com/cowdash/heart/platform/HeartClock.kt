@@ -1,0 +1,10 @@
+package br.com.cowdash.heart.platform
+
+/** Relógio do aparelho. É a única fonte de tempo do núcleo (nada de relógio do sistema na lógica). */
+public interface HeartClock {
+    /** Milissegundos monotônicos, para medir intervalos. */
+    public fun nowMs(): Long
+
+    /** Hora local, para o relógio do painel. */
+    public fun timeOfDay(): TimeOfDay
+}
