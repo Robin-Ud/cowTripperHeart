@@ -35,6 +35,9 @@ internal class RouteTracker(
     /** Paradas atuais (lat, lon), na ordem, para o pedido de rota. */
     fun routeStops(): List<Pair<Double, Double>> = stops.points()
 
+    /** A rota em uso (a referência muda a cada rota nova), ou `null` sem rota. */
+    fun currentRoute(): Route? = route
+
     /** Nomes das paradas atuais, na ordem. */
     fun stopNames(): List<String> = stops.names()
 

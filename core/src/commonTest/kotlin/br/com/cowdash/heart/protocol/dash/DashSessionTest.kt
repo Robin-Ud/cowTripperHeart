@@ -5,6 +5,8 @@ import br.com.cowdash.heart.fakes.FakeClock
 import br.com.cowdash.heart.fakes.FakeCrypto
 import br.com.cowdash.heart.fakes.FakeHttp
 import br.com.cowdash.heart.fakes.FakeLog
+import br.com.cowdash.heart.fakes.FakePodTransport
+import br.com.cowdash.heart.fakes.FakeScheduler
 import br.com.cowdash.heart.fakes.FakeTransport
 import br.com.cowdash.heart.fakes.RecordingListener
 import br.com.cowdash.heart.platform.TimeOfDay
@@ -20,7 +22,8 @@ class DashSessionTest {
     private val clock = FakeClock()
     private val log = FakeLog()
     private val listener = RecordingListener()
-    private val heart = CowHeart(transport, crypto, clock, FakeHttp(), log, listener)
+    private val heart =
+        CowHeart(transport, crypto, clock, FakeHttp(), log, listener, FakePodTransport(), FakeScheduler())
 
     private val modulus = ByteArray(16) { (it + 1).toByte() }
     private val exponent = byteArrayOf(1, 0, 1)
@@ -216,7 +219,17 @@ class DashSessionTest {
     @Test
     fun `duas instancias nao dividem estado`() {
         val other = FakeTransport()
-        val second = CowHeart(other, FakeCrypto(), FakeClock(), FakeHttp(), FakeLog(), RecordingListener())
+        val second =
+            CowHeart(
+                other,
+                FakeCrypto(),
+                FakeClock(),
+                FakeHttp(),
+                FakeLog(),
+                RecordingListener(),
+                FakePodTransport(),
+                FakeScheduler(),
+            )
         heart.connect("RE_Painel", "Moto")
         second.connect("RE_Outro", "Outra")
         assertEquals(9, transport.sent.size)

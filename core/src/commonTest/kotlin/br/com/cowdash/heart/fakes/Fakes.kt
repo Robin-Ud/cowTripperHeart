@@ -2,6 +2,7 @@ package br.com.cowdash.heart.fakes
 
 import br.com.cowdash.heart.HeartListener
 import br.com.cowdash.heart.NavStep
+import br.com.cowdash.heart.PoiPlace
 import br.com.cowdash.heart.platform.DashCrypto
 import br.com.cowdash.heart.platform.DashTransport
 import br.com.cowdash.heart.platform.HeartClock
@@ -75,6 +76,51 @@ class RecordingListener : HeartListener {
     val rejections = mutableListOf<Triple<Int, Int, Boolean>>()
     val steps = mutableListOf<NavStep>()
     var arrived = 0
+    val stopsReached = mutableListOf<String>()
+    val poiRequests = mutableListOf<Int>()
+    val poiChosen = mutableListOf<PoiPlace>()
+    val podStates = mutableListOf<Int>()
+    var podNeedPin = 0
+    var podPaired = 0
+    var podPairingLost = 0
+    val podReconnects = mutableListOf<String>()
+    val tripSnapshots = mutableListOf<String>()
+
+    override fun onStopReached(name: String) {
+        stopsReached.add(name)
+    }
+
+    override fun onPoiListRequested(type: Int) {
+        poiRequests.add(type)
+    }
+
+    override fun onPoiChosen(place: PoiPlace) {
+        poiChosen.add(place)
+    }
+
+    override fun onPodState(state: Int) {
+        podStates.add(state)
+    }
+
+    override fun onPodNeedPin() {
+        podNeedPin++
+    }
+
+    override fun onPodPaired() {
+        podPaired++
+    }
+
+    override fun onPodPairingLost() {
+        podPairingLost++
+    }
+
+    override fun onPodReconnect(reason: String) {
+        podReconnects.add(reason)
+    }
+
+    override fun onTripSnapshot(json: String) {
+        tripSnapshots.add(json)
+    }
 
     override fun onAuthenticated() {
         authenticated++

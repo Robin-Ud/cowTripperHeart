@@ -4,6 +4,8 @@ import br.com.cowdash.heart.fakes.FakeClock
 import br.com.cowdash.heart.fakes.FakeCrypto
 import br.com.cowdash.heart.fakes.FakeHttp
 import br.com.cowdash.heart.fakes.FakeLog
+import br.com.cowdash.heart.fakes.FakePodTransport
+import br.com.cowdash.heart.fakes.FakeScheduler
 import br.com.cowdash.heart.fakes.FakeTransport
 import br.com.cowdash.heart.fakes.RecordingListener
 import br.com.cowdash.heart.platform.LocationFix
@@ -26,7 +28,8 @@ class FachadaPontaAPontaTest {
     private val clock = FakeClock()
     private val http = FakeHttp().apply { on("https://router.project-osrm.org/route/v1/driving/", OSRM_CURTA) }
     private val listener = RecordingListener()
-    private val heart = CowHeart(transport, FakeCrypto(), clock, http, FakeLog(), listener)
+    private val heart =
+        CowHeart(transport, FakeCrypto(), clock, http, FakeLog(), listener, FakePodTransport(), FakeScheduler())
 
     // OSRM_CURTA: sai de (-22.9, -43.2) e termina em (-22.8985, -43.1975).
     private val line =
@@ -226,7 +229,17 @@ class FachadaPontaAPontaTest {
     fun `falha da rede na rota volta como erro e nao lanca`() {
         authenticate()
         val off = FakeHttp().apply { fail("https://router.project-osrm.org/", "sem internet") }
-        val offline = CowHeart(transport, FakeCrypto(), clock, off, FakeLog(), RecordingListener())
+        val offline =
+            CowHeart(
+                transport,
+                FakeCrypto(),
+                clock,
+                off,
+                FakeLog(),
+                RecordingListener(),
+                FakePodTransport(),
+                FakeScheduler(),
+            )
         offline.setDestination(-22.8985, -43.1975)
         val request = assertNotNull(offline.beginRouteRequest(fix(-22.9, -43.2)))
         val response = offline.computeRoute(request)
