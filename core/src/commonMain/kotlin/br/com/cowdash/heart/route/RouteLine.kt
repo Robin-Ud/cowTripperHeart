@@ -71,6 +71,17 @@ internal class RouteLine(
         return LineHit(bestS, bestD)
     }
 
+    /** Índice do segmento (ponto `i` a `i+1`) onde cai a distância [s]; serve de `fromIndex` da próxima busca. */
+    fun segmentAt(s: Double): Int {
+        var lo = 0
+        var hi = cum.size - 1
+        while (hi - lo > 1) {
+            val mid = (lo + hi) ushr 1
+            if (cum[mid] <= s) lo = mid else hi = mid
+        }
+        return lo
+    }
+
     /** Ponto a [s] metros do início (preso entre 0 e o comprimento), com o rumo do trecho; pula pontos repetidos. */
     fun pointAt(s: Double): LinePoint {
         val la = route.lats
