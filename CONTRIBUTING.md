@@ -30,6 +30,7 @@ A licença permite que quem mantém o projeto use o núcleo, junto com interface
 - **Bug corrigido ganha teste** que falha sem a correção. O teste leva o nome do bug.
 - Mudou **de propósito** um comportamento testado? Atualize o teste no mesmo commit e explique o porquê.
 - Mexeu em protocolo, tabela de setas ou vetores dourados? Isso só vale se foi **testado na moto**; diga como no PR.
+- Nome de teste entre crases **sem vírgula, parênteses, ponto nem dois-pontos**: o Kotlin/Native recusa e o job do macOS quebra.
 - Não coloque dado pessoal em teste, log, fixture ou issue: posição real, SSID do painel, nome do aparelho,
   chave PIX, token, e-mail. Anonimize antes.
 
