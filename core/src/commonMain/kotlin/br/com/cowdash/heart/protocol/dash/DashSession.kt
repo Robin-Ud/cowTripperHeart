@@ -14,6 +14,18 @@ internal interface DashSessionEvents {
         attempt: Int,
         retrying: Boolean,
     )
+
+    /** Botão do guidão apertado no painel (código em [buttonName]). */
+    fun onButton(code: Int) {}
+
+    /** O painel avisou o modo da tela: digital (09 07 = AA) ou analógico (55). */
+    fun onScreenMode(digital: Boolean) {}
+
+    /** POI: [first] = 0xAA quando o painel pediu a lista, senão o número escolhido; [type] é o tipo. */
+    fun onPoi(
+        first: Int,
+        type: Int,
+    ) {}
 }
 
 /**
@@ -22,6 +34,9 @@ internal interface DashSessionEvents {
  *
  * Divergência do Android: lá o contador de recusas nunca volta a zero (depois de 5 recusas em toda a vida do
  * app ele nunca mais pede autenticação). Aqui o contador é da sessão e zera a cada conexão e ao autenticar.
+ *
+ * Eventos do painel (grupo 9): botões com eco, sincronias e modo de tela. Os callbacks de vídeo do Android
+ * (`onKeyFrameWanted`, pedidos de quadro-chave) NÃO foram portados: não há vídeo neste núcleo.
  */
 internal class DashSession(
     private val crypto: DashCrypto,
@@ -62,7 +77,49 @@ internal class DashSession(
         tlv: Tlv,
         time: TimeOfDay,
     ) {
-        if (tlv.group == AUTH_GROUP) handleAuth(tlv, time)
+        when (tlv.group) {
+            AUTH_GROUP -> handleAuth(tlv, time)
+            EVENT_GROUP -> handleEvent(tlv)
+        }
+    }
+
+    private fun handleEvent(tlv: Tlv) {
+        val v = tlv.firstByte()
+        when (tlv.id) {
+            EV_BUTTON -> {
+                log.line("   ★ BOTÃO 0x${hex2(v)} ($v) = ${buttonName(v)}")
+                if (v in ECHO_BUTTONS) sender.send("eco botão 0x${hex2(v)}", listOf(Tlv.ofByte(6, 0x80, v)))
+                events.onButton(v)
+            }
+            EV_SYNC_A -> if (v == DashFrame.YES) syncFrames(first = 18, second = 17)
+            EV_SYNC_B -> if (v == DashFrame.YES) syncFrames(first = 17, second = 18)
+            EV_SETTINGS -> if (v == 1) sender.send("ajustes 06 0E", listOf(Tlv.ofByte(6, 14, DashFrame.YES)))
+            EV_ACK -> if (v == DashFrame.YES) sender.send("resposta 06 80", listOf(Tlv.ofByte(6, 128, 10)))
+            EV_SCREEN_MODE -> {
+                // Medido em 15/11/2026: 09 07 = AA no modo DIGITAL, 55 no modo ANALÓGICO.
+                val digital = v == DashFrame.NO
+                log.line("   painel em modo " + if (digital) "DIGITAL (AA)" else "ANALÓGICO (55)")
+                events.onScreenMode(digital)
+            }
+            EV_POI -> handlePoi(tlv)
+            else -> log.line("   evento 09 ${hex2(tlv.id)} = $v")
+        }
+    }
+
+    private fun syncFrames(
+        first: Int,
+        second: Int,
+    ) {
+        sender.send("sincronia 06 ${hex2(first)}", listOf(Tlv.ofByte(6, first, DashFrame.YES)))
+        sender.send("sincronia 06 ${hex2(second)}", listOf(Tlv.ofByte(6, second, DashFrame.YES)))
+    }
+
+    private fun handlePoi(tlv: Tlv) {
+        if (tlv.data.size < 2) return
+        val first = tlv.data.u(0)
+        val type = tlv.data.u(1)
+        log.line("   POI: painel ${if (first == 0xAA) "pediu a lista" else "escolheu #$first"} tipo $type")
+        events.onPoi(first, type)
     }
 
     private fun handleAuth(
@@ -125,6 +182,14 @@ internal class DashSession(
 
     private companion object {
         const val AUTH_GROUP = 7
+        const val EVENT_GROUP = 9
+        const val EV_BUTTON = 0
+        const val EV_POI = 3
+        const val EV_SYNC_A = 4
+        const val EV_SETTINGS = 5
+        const val EV_SYNC_B = 6
+        const val EV_SCREEN_MODE = 7
+        const val EV_ACK = 10
         const val RESULT_ID = 1
         const val ACCEPTED = 1
         const val MAX_REJECTIONS = 5
