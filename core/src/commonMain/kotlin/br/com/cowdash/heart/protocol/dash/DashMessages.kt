@@ -4,8 +4,91 @@ import br.com.cowdash.heart.platform.TimeOfDay
 import br.com.cowdash.heart.protocol.dash.DashFrame.NO
 import br.com.cowdash.heart.protocol.dash.DashFrame.YES
 
+/** Distância no formato do painel: [value] e [unit] (48 = metros, 16 = décimos de km). */
+internal data class DashDistance(
+    val value: Int,
+    val unit: Int,
+)
+
 /** Mensagens prontas do painel. */
 internal object DashMessages {
+    /** Estados de chamada do painel (como o app original): 10 = tocando, 50 = sem chamada. */
+    const val CALL_RINGING = 10
+    const val CALL_IDLE = 50
+
+    private const val UNIT_METERS = 48
+    private const val UNIT_KM_X10 = 16
+    private const val CALLER_MAX = 19
+    private const val STREET_MAX = 19
+
+    fun callState(state: Int): List<Tlv> = listOf(Tlv.ofByte(5, 0x21, state), Tlv.ofByte(5, 0x4D, 50))
+
+    /** Nome de quem liga em latin1, até 19 caracteres, sem terminador (vai cifrado). */
+    fun callerBytes(name: String): ByteArray {
+        val cut = name.take(CALLER_MAX)
+        return ByteArray(cut.length) { latin1Byte(cut[it]) }
+    }
+
+    fun navStart(): List<Tlv> = listOf(Tlv.ofByte(5, 86, YES))
+
+    fun navActive(): List<Tlv> = listOf(Tlv.ofByte(6, 5, YES))
+
+    fun navEnd(): List<Tlv> = listOf(Tlv.ofByte(5, 86, NO))
+
+    fun navInactive(): List<Tlv> = listOf(Tlv.ofByte(6, 5, NO))
+
+    /**
+     * Distância no formato do painel. Até 100 m arredonda de 10 em 10, depois de 50 em 50 (meio para cima);
+     * até 999 m vai em metros, acima disso em décimos de km (máximo 65535). Negativo vira 0.
+     */
+    fun distance(meters: Int): DashDistance {
+        val m = maxOf(meters, 0).toLong()
+        val rounded = if (m <= 100) ((m + 9) / 10) * 10 else ((m + 49) / 50) * 50
+        if (rounded <= 999) return DashDistance(rounded.toInt(), UNIT_METERS)
+        return DashDistance(minOf(65535L, (rounded + 50) / 100).toInt(), UNIT_KM_X10)
+    }
+
+    /**
+     * Seta + distâncias: 14 TLVs com rua, 13 sem. [eta] = "HHMM", [remaining] = "HHMMDD" (ASCII).
+     * [projectionOn] é a marca de projeção (06 05): só "ligada" quando há vídeo; senão o painel espera vídeo
+     * e dá tempo esgotado. No Android era estado global; aqui vem como parâmetro.
+     */
+    @Suppress("LongParameterList")
+    fun navStep(
+        maneuver: Int,
+        exit: Int,
+        metersToTurn: Int,
+        metersLeft: Int,
+        eta: String,
+        remaining: String,
+        remainingUnit: Int,
+        street: String?,
+        projectionOn: Boolean,
+    ): List<Tlv> {
+        val turn = distance(metersToTurn)
+        val left = distance(metersLeft)
+        val tlvs = ArrayList<Tlv>(14)
+        tlvs.add(Tlv.ofByte(5, 2, maneuver))
+        tlvs.add(Tlv.ofByte(5, 3, exit))
+        tlvs.add(Tlv.ofShort(5, 4, turn.value))
+        tlvs.add(Tlv.ofByte(5, 6, turn.unit))
+        tlvs.add(Tlv(5, 8, ascii(eta)))
+        tlvs.add(Tlv.ofByte(5, 84, UNIT_METERS))
+        tlvs.add(Tlv.ofShort(5, 9, left.value))
+        tlvs.add(Tlv.ofByte(5, 70, left.unit))
+        tlvs.add(Tlv.ofByte(5, 10, YES))
+        tlvs.add(Tlv(5, 11, ascii(remaining)))
+        tlvs.add(Tlv.ofByte(5, 85, remainingUnit))
+        if (street != null) tlvs.add(Tlv.ofText(5, 1, street, STREET_MAX))
+        tlvs.add(Tlv.ofByte(6, 5, if (projectionOn) YES else NO))
+        tlvs.add(Tlv.ofByte(6, 13, NO))
+        return tlvs
+    }
+
+    /** ASCII puro: o que passa de 127 vira '?'. */
+    private fun ascii(text: String): ByteArray =
+        ByteArray(text.length) { if (text[it].code <= 127) text[it].code.toByte() else '?'.code.toByte() }
+
     fun clock(time: TimeOfDay): Tlv =
         Tlv(6, 6, byteArrayOf(time.hour.toByte(), time.minute.toByte(), time.second.toByte()))
 
