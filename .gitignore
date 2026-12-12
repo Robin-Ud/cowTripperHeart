@@ -1,0 +1,21 @@
+# build
+build/
+.gradle/
+.kotlin/
+*.klib
+
+# ide
+.idea/
+*.iml
+.vscode/
+
+# sistema
+.DS_Store
+
+# segredos e configuração local (nunca versionar)
+local.properties
+*.p12
+*.jks
+*.keystore
+.env
+.personal/
