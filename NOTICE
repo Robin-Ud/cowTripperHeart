@@ -1,0 +1,12 @@
+cowTripperHeart
+Copyright 2026 Os colaboradores do cowTripperHeart
+
+Este produto inclui software desenvolvido por seus colaboradores e licenciado sob a
+Apache License, Versão 2.0 (veja LICENSE).
+
+O protocolo do Tripper Dash foi documentado a partir do uso do próprio painel. O projeto é
+independente e não tem vínculo com a Royal Enfield; "Royal Enfield", "Himalayan" e "Tripper"
+são marcas dos seus respectivos titulares.
+
+Créditos de terceiros: o protocolo do Tripper Pod (Bluetooth) tem como base o WazeTripper
+(jnsdias, Apache-2.0). Ele ainda não faz parte deste núcleo.
