@@ -81,18 +81,39 @@ class LogMaskTest {
     }
 
     // Comportamento atual do Java: só MAC é escondido. O resto abaixo VAZA e fica registrado de propósito;
-    // se a máscara passar a esconder mais, estes testes devem mudar junto (decisão do dono, não silenciosa).
+    // DIFERE do Android de propósito: lá coordenadas e e-mail vazam no log (repositório público).
     @Test
-    fun `coordenadas com ponto negativas e com virgula nao sao mascaradas hoje`() {
-        assertEquals("fix -23.5505, -46.6333", LogMask.mask("fix -23.5505, -46.6333"))
-        assertEquals("fix -23,5505; -46,6333", LogMask.mask("fix -23,5505; -46,6333"))
-        assertEquals("lat=+0.000001", LogMask.mask("lat=+0.000001"))
+    fun `coordenadas com ponto negativas e com virgula sao mascaradas`() {
+        assertEquals("fix **.**, **.**", LogMask.mask("fix -23.5505, -46.6333"))
+        assertEquals("fix **.**; **.**", LogMask.mask("fix -23,5505; -46,6333"))
+        assertEquals("lat=+**.**", LogMask.mask("lat=+0.000001"))
+        assertEquals(
+            "GET /route/v1/driving/**.**,**.**;**.**,**.**?overview=full",
+            LogMask.mask("GET /route/v1/driving/-46.6333,-23.5505;-46.6400,-23.5600?overview=full"),
+        )
     }
 
     @Test
-    fun `endereco email e telefone nao sao mascarados hoje`() {
+    fun `numeros comuns do log nao sao confundidos com coordenada`() {
+        assertEquals("Rota: 12,3 km em 5 min (v1.2.3)", LogMask.mask("Rota: 12,3 km em 5 min (v1.2.3)"))
+    }
+
+    @Test
+    fun `email e mascarado`() {
+        assertEquals("contato ***@*** ok", LogMask.mask("contato fulano.da+silva@exemplo.com.br ok"))
+    }
+
+    @Test
+    fun `mascara com coordenada e idempotente`() {
+        val once = LogMask.mask("fix -23.5505, -46.6333 de a@b.com")
+        assertEquals(once, LogMask.mask(once))
+    }
+
+    // LIMITAÇÃO conhecida: não há como reconhecer endereço, nome de lugar ou telefone com segurança.
+    // O núcleo não registra esses dados; quem usar o log deve evitá-los.
+    @Test
+    fun `endereco e telefone nao sao mascarados ainda`() {
         assertEquals("rua Augusta 100, São Paulo", LogMask.mask("rua Augusta 100, São Paulo"))
-        assertEquals("a@b.com", LogMask.mask("a@b.com"))
         assertEquals("+55 11 91234-5678", LogMask.mask("+55 11 91234-5678"))
     }
 }

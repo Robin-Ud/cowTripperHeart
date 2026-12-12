@@ -62,7 +62,7 @@ internal class DashSession(
         this.ssid = ssid
         reset()
         rejections = 0
-        log.line("Apresentando ao painel como: ${deviceName.trim()}")
+        log.line("Apresentando ao painel")
         for (frame in DashMessages.openingBurst(deviceName.trim(), time)) sender.send("abertura", frame)
     }
 
@@ -157,7 +157,7 @@ internal class DashSession(
         } else if (aesKey != null && !authenticated) {
             authenticated = true
             rejections = 0
-            log.line("✔ AUTENTICADO no painel ($ssid)")
+            log.line("✔ AUTENTICADO no painel")
             events.onAuthenticated()
             sender.send("relógio", listOf(DashMessages.clock(time)))
         }
