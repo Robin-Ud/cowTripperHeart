@@ -1,6 +1,7 @@
 package br.com.cowdash.heart.fakes
 
 import br.com.cowdash.heart.HeartListener
+import br.com.cowdash.heart.NavStep
 import br.com.cowdash.heart.platform.DashCrypto
 import br.com.cowdash.heart.platform.DashTransport
 import br.com.cowdash.heart.platform.HeartClock
@@ -64,9 +65,19 @@ class FakeCrypto : DashCrypto {
 class RecordingListener : HeartListener {
     var authenticated = 0
     val rejections = mutableListOf<Triple<Int, Int, Boolean>>()
+    val steps = mutableListOf<NavStep>()
+    var arrived = 0
 
     override fun onAuthenticated() {
         authenticated++
+    }
+
+    override fun onNavStep(step: NavStep) {
+        steps.add(step)
+    }
+
+    override fun onArrived() {
+        arrived++
     }
 
     override fun onAuthRejected(

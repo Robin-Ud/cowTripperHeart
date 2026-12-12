@@ -11,4 +11,10 @@ public interface HeartListener {
         attempt: Int,
         retrying: Boolean,
     )
+
+    /** O passo da navegação mudou (nova manobra ou distância). Use para mostrar a tela do app. */
+    public fun onNavStep(step: NavStep)
+
+    /** Chegou ao destino; o painel já recebeu o fim da navegação. */
+    public fun onArrived()
 }

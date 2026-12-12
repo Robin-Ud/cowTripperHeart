@@ -1,6 +1,7 @@
 package br.com.cowdash.heart
 
 import br.com.cowdash.heart.fakes.FakeClock
+import br.com.cowdash.heart.fakes.FakeHttp
 import br.com.cowdash.heart.fakes.FakeLog
 import br.com.cowdash.heart.fakes.FakeTransport
 import br.com.cowdash.heart.fakes.RecordingListener
@@ -23,7 +24,7 @@ class HandshakeComRsaRealTest {
         val pub = pair.public as RSAPublicKey
         val transport = FakeTransport()
         val listener = RecordingListener()
-        val heart = CowHeart(transport, JvmDashCrypto(), FakeClock(), FakeLog(), listener)
+        val heart = CowHeart(transport, JvmDashCrypto(), FakeClock(), FakeHttp(), FakeLog(), listener)
 
         heart.connect("RE_Himalayan", "Moto")
         transport.sent.clear()

@@ -19,4 +19,10 @@ internal class DashSender(
         transport.send(bytes)
         log.line("→ $label: ${bytes.toHex()}")
     }
+
+    /** Igual a [send], sem registrar no log: para o reenvio de 1 s da seta, que encheria o anel de log. */
+    fun sendQuiet(tlvs: List<Tlv>) {
+        seq = (seq + 1) and 0xFF
+        transport.send(DashFrame.frame(seq, tlvs))
+    }
 }
