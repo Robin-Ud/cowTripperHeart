@@ -29,6 +29,11 @@ private final class Crypto: DashCrypto {
 private final class Relogio: HeartClock {
     func nowMs() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
     func timeOfDay() -> TimeOfDay { TimeOfDay(hour: 9, minute: 5, second: 7) }
+    func sleepMs(ms: Int64) { Thread.sleep(forTimeInterval: Double(ms) / 1000) }
+}
+
+private final class Rede: HttpFetcher {
+    func get(url: String, timeoutMs: Int32) -> HttpResult { HttpResult(body: nil, error: "sem rede no teste") }
 }
 
 private final class Log: LogSink {
@@ -38,12 +43,29 @@ private final class Log: LogSink {
 private final class Ouvinte: HeartListener {
     func onAuthenticated() { print("autenticado") }
     func onAuthRejected(code: Int32, attempt: Int32, retrying: Bool) { print("recusado \(attempt)") }
+    func onNavStep(step: NavStep) { print("seta \(step.maneuver) em \(step.metersToTurn) m") }
+    func onArrived() { print("chegou") }
 }
 
 let transport = Transport()
-let heart = CowHeart(transport: transport, crypto: Crypto(), clock: Relogio(), log: Log(), listener: Ouvinte())
+let heart = CowHeart(transport: transport, crypto: Crypto(), clock: Relogio(), http: Rede(), log: Log(), listener: Ouvinte())
 heart.connect(ssid: "RE_Teste", deviceName: "iPhone de teste")
 precondition(transport.sent.count == 9, "a abertura deve ter 9 quadros")
 precondition(!heart.isAuthenticated, "não pode estar autenticado antes do painel responder")
 heart.onPacket(data: kotlin([0, 8, 0, 0, 0, 0, 0, 0]), fromIp: "192.168.1.1", fromPort: 2000)
+
+// Navegação: destino, pedido de rota em duas filas (aqui sem rede, então a rota falha com erro legível).
+let aqui = LocationFix(lat: -22.9, lon: -43.2, bearingDeg: 90, speedMs: 10, accuracyM: 5, measuredAtMs: 0)
+precondition(heart.setDestination(lat: -22.8985, lon: -43.1975), "destino válido")
+let saida = heart.onLocation(fix: aqui)
+precondition(saida.needsRoute && !saida.arrived, "sem rota ainda: pede o cálculo")
+if let pedido = heart.beginRouteRequest(from: aqui) {
+    let resposta = heart.computeRoute(request: pedido)
+    precondition(resposta.error != nil, "sem rede a rota falha com erro")
+    precondition(!heart.deliverRoute(response: resposta), "rota que falhou não é entregue")
+}
+let achados = heart.suggest(query: "Avenida Brasil", near: aqui)
+precondition(achados.error != nil && achados.items.isEmpty, "sem rede a busca devolve erro")
+heart.tick()
+heart.stopNavigation()
 heart.disconnect()
