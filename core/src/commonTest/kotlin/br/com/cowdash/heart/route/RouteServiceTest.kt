@@ -24,6 +24,16 @@ class RouteServiceTest {
     }
 
     @Test
+    fun paradasVaoNoPedidoDoOsrm() {
+        val http = FakeHttp()
+        http.on(osrm, OSRM_CURTA)
+        val r = RouteService.compute(http, fix(90.0), -22.8985, -43.1975, listOf(-22.899 to -43.198))
+        assertTrue(r is RouteResult.Success)
+        assertTrue(http.requested[0].contains(";-43.198000,-22.899000;"), http.requested[0])
+        assertTrue(http.requested[0].endsWith("&bearings=90,60;;"), http.requested[0])
+    }
+
+    @Test
     fun rumoRejeitadoRepeteSemRumo() {
         val http =
             FakeOsrmHttp(

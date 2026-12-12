@@ -123,4 +123,16 @@ class OsrmTest {
         assertEquals(255, r.steps[0].exit)
         assertEquals(0.0, r.durationS)
     }
+
+    @Test
+    fun `url com paradas passa por todas na ordem e põe um ponto e vírgula por ponto`() {
+        val url = Osrm.buildUrl(0.0, 0.0, 3.0, 3.0, 90.0, listOf(1.0 to 1.5, 2.0 to 2.5))
+        assertTrue(url.contains("/driving/0.000000,0.000000;1.500000,1.000000;2.500000,2.000000;3.000000,3.000000?"))
+        assertTrue(url.endsWith("&bearings=90,60;;;"))
+    }
+
+    @Test
+    fun `url com paradas e sem rumo não tem bearings`() {
+        assertFalse(Osrm.buildUrl(0.0, 0.0, 3.0, 3.0, null, listOf(1.0 to 1.0)).contains("bearings"))
+    }
 }

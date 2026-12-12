@@ -29,11 +29,21 @@ internal object Osrm {
     private const val BEARING_TOLERANCE_DEG = 60
     private const val NO_EXIT = 255
 
+    /** URL do pedido sem paradas; ver a sobrecarga com [stops]. */
+    fun buildUrl(
+        fromLat: Double,
+        fromLon: Double,
+        toLat: Double,
+        toLon: Double,
+        bearingDeg: Double?,
+    ): String = buildUrl(fromLat, fromLon, toLat, toLon, bearingDeg, emptyList())
+
     /**
-     * URL do pedido, de [fromLat], [fromLon] a [toLat], [toLon] (o OSRM pede longitude primeiro). Com [bearingDeg]
-     * (rumo da moto, qualquer ângulo ≥ 0, guardado em 0–359) acrescenta `&bearings=<rumo>,60;`, para o OSRM só
-     * encaixar a moto na pista do sentido em que ela anda (bug T-0002: mandava "retorno"). `null`, negativo
-     * ou não finito = sem rumo.
+     * URL do pedido, de [fromLat], [fromLon] a [toLat], [toLon] (o OSRM pede longitude primeiro), passando por
+     * [stops] (lat, lon, na ordem): `origem;parada1;...;destino`. Com [bearingDeg] (rumo da moto, qualquer ângulo
+     * ≥ 0, guardado em 0–359) acrescenta `&bearings=<rumo>,60` e um `;` vazio por ponto depois do primeiro, para o
+     * OSRM só encaixar a moto na pista do sentido em que ela anda (bug T-0002: mandava "retorno"). `null`,
+     * negativo ou não finito = sem rumo.
      */
     fun buildUrl(
         fromLat: Double,
@@ -41,17 +51,15 @@ internal object Osrm {
         toLat: Double,
         toLon: Double,
         bearingDeg: Double?,
+        stops: List<Pair<Double, Double>>,
     ): String {
-        val points =
-            "${fixedDecimal(
-                fromLon,
-                6,
-            )},${fixedDecimal(fromLat, 6)};${fixedDecimal(toLon, 6)},${fixedDecimal(toLat, 6)}"
+        val all = listOf(fromLat to fromLon) + stops + listOf(toLat to toLon)
+        val points = all.joinToString(";") { "${fixedDecimal(it.second, 6)},${fixedDecimal(it.first, 6)}" }
         val base = "$BASE$points?$OPTIONS"
         if (bearingDeg == null || !bearingDeg.isFinite() || bearingDeg < 0) return base
         val heading = round(bearingDeg).toLong() % 360
-        // uma entrada por ponto: a do destino fica vazia
-        return "$base&bearings=$heading,$BEARING_TOLERANCE_DEG;"
+        // uma entrada por ponto: só a primeira tem rumo, as outras ficam vazias
+        return "$base&bearings=$heading,$BEARING_TOLERANCE_DEG${";".repeat(all.size - 1)}"
     }
 
     private fun JsonObject.text(key: String): String = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
