@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 class RouteServiceTest {
     private val osrm = "https://router.project-osrm.org/route/v1/driving/"
 
-    private fun fix(bearing: Double) = LocationFix(-22.9, -43.2, bearing, 10.0, 5.0, 0)
+    private fun fix(bearing: Double) = LocationFix(-22.9, -43.2, bearing, 10.0, 5.0, Double.NaN, 0)
 
     @Test
     fun rumoDaMotoVaiNoPedidoDoOsrm() {

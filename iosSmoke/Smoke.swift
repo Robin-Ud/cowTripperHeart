@@ -28,6 +28,7 @@ private final class Crypto: DashCrypto {
 
 private final class Relogio: HeartClock {
     func nowMs() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+    func epochMs() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
     func timeOfDay() -> TimeOfDay { TimeOfDay(hour: 9, minute: 5, second: 7) }
     func sleepMs(ms: Int64) { Thread.sleep(forTimeInterval: Double(ms) / 1000) }
 }
@@ -55,7 +56,7 @@ precondition(!heart.isAuthenticated, "não pode estar autenticado antes do paine
 heart.onPacket(data: kotlin([0, 8, 0, 0, 0, 0, 0, 0]), fromIp: "192.168.1.1", fromPort: 2000)
 
 // Navegação: destino, pedido de rota em duas filas (aqui sem rede, então a rota falha com erro legível).
-let aqui = LocationFix(lat: -22.9, lon: -43.2, bearingDeg: 90, speedMs: 10, accuracyM: 5, measuredAtMs: 0)
+let aqui = LocationFix(lat: -22.9, lon: -43.2, bearingDeg: 90, speedMs: 10, accuracyM: 5, altitudeM: Double.nan, measuredAtMs: 0)
 precondition(heart.setDestination(lat: -22.8985, lon: -43.1975), "destino válido")
 let saida = heart.onLocation(fix: aqui)
 precondition(saida.needsRoute && !saida.arrived, "sem rota ainda: pede o cálculo")

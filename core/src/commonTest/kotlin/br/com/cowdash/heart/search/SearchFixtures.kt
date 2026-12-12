@@ -23,7 +23,7 @@ internal class TimeoutLog(
 internal fun fixAt(
     lat: Double = -22.90,
     lon: Double = -43.20,
-) = LocationFix(lat, lon, -1.0, 0.0, 5.0, 0)
+) = LocationFix(lat, lon, -1.0, 0.0, 5.0, Double.NaN, 0)
 
 internal const val PHOTON_VAZIO = """{"features":[]}"""
 

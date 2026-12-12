@@ -5,6 +5,9 @@ public interface HeartClock {
     /** Milissegundos monotônicos, para medir intervalos. */
     public fun nowMs(): Long
 
+    /** Milissegundos desde 1970 em UTC: posição do sol (noite do Pod) e hora dos pontos da viagem. */
+    public fun epochMs(): Long
+
     /** Hora local, para o relógio do painel. */
     public fun timeOfDay(): TimeOfDay
 

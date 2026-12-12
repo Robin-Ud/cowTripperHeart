@@ -42,7 +42,15 @@ class FachadaPontaAPontaTest {
     private fun fix(
         lat: Double,
         lon: Double,
-    ) = LocationFix(lat, lon, bearingDeg = 90.0, speedMs = 10.0, accuracyM = 5.0, measuredAtMs = clock.nowMs())
+    ) = LocationFix(
+        lat,
+        lon,
+        bearingDeg = 90.0,
+        speedMs = 10.0,
+        accuracyM = 5.0,
+        altitudeM = Double.NaN,
+        measuredAtMs = clock.nowMs(),
+    )
 
     private fun panelSays(vararg tlvs: Tlv) = heart.onPacket(DashFrame.frame(1, tlvs.toList()), "192.168.1.1", 2000)
 
