@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 
 class RemainingTimeTest {
     @Test
-    fun `campo em horas, minutos e dias`() {
+    fun `campo em horas minutos e dias`() {
         assertEquals("000000", field(0))
         assertEquals("000500", field(300))
         assertEquals("013000", field(5_400))
@@ -20,7 +20,7 @@ class RemainingTimeTest {
     }
 
     @Test
-    fun `unidade 48 dias, 16 horas, 32 minutos`() {
+    fun `unidade 48 dias 16 horas 32 minutos`() {
         assertEquals(32, unit(0))
         assertEquals(32, unit(3_599))
         assertEquals(16, unit(3_600))

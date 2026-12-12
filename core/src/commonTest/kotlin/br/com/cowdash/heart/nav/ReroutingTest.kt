@@ -49,7 +49,7 @@ class ReroutingTest {
     }
 
     @Test
-    fun `leituras rápidas demais não bastam, mesmo passando de 4 s`() {
+    fun `leituras rápidas demais não bastam mesmo passando de 4 s`() {
         rerouting.routeArrived()
         clock.ms = 20_000
         assertFalse(rerouting.shouldReroute(off))
@@ -58,7 +58,7 @@ class ReroutingTest {
     }
 
     @Test
-    fun `espera cresce 8, 16, 32, 60 s a cada desvio seguido`() {
+    fun `espera cresce 8 16 32 60 s a cada desvio seguido`() {
         rerouting.routeArrived()
         clock.ms = 20_000
         ateRecalcular() // primeiro: confirma em 4 s

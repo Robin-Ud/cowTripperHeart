@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 class ManobraTest {
     // referência independente: CHANGELOG v1.04 "ímpar = direita", validado na moto (commit 0bca27d)
     @Test
-    fun `ímpar é direita em convergir, bifurcação e saída (setas espelhadas)`() {
+    fun `ímpar é direita em convergir bifurcação e saída setas espelhadas`() {
         assertEquals(3, dashManeuver("merge", "right"))
         assertEquals(3, dashManeuver("merge", "slight right"))
         assertEquals(4, dashManeuver("merge", "left"))
@@ -21,7 +21,7 @@ class ManobraTest {
 
     // referência independente: validado na moto na 1.04 (SPEC §7.3)
     @Test
-    fun `curvas, chegada e partida`() {
+    fun `curvas chegada e partida`() {
         assertEquals(0, dashManeuver("arrive", ""))
         assertEquals(1, dashManeuver("arrive", "left"))
         assertEquals(2, dashManeuver("arrive", "right"))
@@ -39,7 +39,7 @@ class ManobraTest {
 
     // comportamento atual; não mudar sem testar na moto (não validado na moto)
     @Test
-    fun `acesso, mantenha e rotatória`() {
+    fun `acesso mantenha e rotatória`() {
         assertEquals(43, dashManeuver("on ramp", "left"))
         assertEquals(44, dashManeuver("on ramp", "right"))
         assertEquals(9, dashManeuver("on ramp", ""))

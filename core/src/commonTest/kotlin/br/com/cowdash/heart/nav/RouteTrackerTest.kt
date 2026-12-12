@@ -24,7 +24,7 @@ class RouteTrackerTest {
     }
 
     @Test
-    fun `sem rota pede cálculo, uma vez por espera`() {
+    fun `sem rota pede cálculo uma vez por espera`() {
         tracker.setDestination(latOf(2000.0), lonOf(1000.0))
         val primeira = tracker.onPosition(latOf(0.0), lonOf(0.0))
         assertTrue(primeira.needsRoute)

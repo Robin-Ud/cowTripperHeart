@@ -18,7 +18,7 @@ class RouteGuideTest {
     ): GuideUpdate = assertNotNull(guide.update(latOf(y), lonOf(x), now))
 
     @Test
-    fun `no começo o próximo passo é a curva à direita, com os totais da rota`() {
+    fun `no começo o próximo passo é a curva à direita com os totais da rota`() {
         val u = at(RouteGuide(syntheticRoute()), 0.0, 0.0)
         val s = u.navState
         assertEquals(21, s.maneuver)
@@ -58,7 +58,7 @@ class RouteGuideTest {
     }
 
     @Test
-    fun `passa da curva e o passo avança para a rotatória, com saída`() {
+    fun `passa da curva e o passo avança para a rotatória com saída`() {
         val guide = RouteGuide(syntheticRoute())
         at(guide, 0.0, 900.0)
         val s = at(guide, 0.0, 1000.0).navState
@@ -73,7 +73,7 @@ class RouteGuideTest {
     }
 
     @Test
-    fun `saída só vale para rotatória, nunca para curva`() {
+    fun `saída só vale para rotatória nunca para curva`() {
         // a curva à direita do exemplo traz exit=3 no passo; o código 21 não pode levar a saída
         assertEquals(255, at(RouteGuide(syntheticRoute()), 0.0, 100.0).navState.roundaboutExit)
     }
