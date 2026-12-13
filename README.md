@@ -7,8 +7,8 @@ repositório.
 
 Independente, sem vínculo com a Royal Enfield.
 
-> **Beta (0.1.0-beta).** A API pública pode mudar entre betas. Pendente antes de abrir ao público:
-> a licença (Apache-2.0) e o titular dos direitos aguardam a autorização do Evandro.
+> **Beta (0.1.0-beta).** A API pública pode mudar entre betas. Titular principal dos direitos: Evandro de Sousa Reis,
+> que autorizou a publicação sob Apache-2.0. Mantenedor do repositório: Matheus Prestes Barros.
 
 ## O que tem
 
