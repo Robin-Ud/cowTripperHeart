@@ -3,13 +3,22 @@
 Obrigado por ajudar. Este é o núcleo de um app que anda em moto de verdade: um erro aqui pode virar uma
 seta espelhada no painel de alguém. Por isso as regras abaixo são mais rígidas que o normal.
 
-## 1. Termo do colaborador (DCO)
+## 1. Termo do colaborador
 
-Não há CLA: você **mantém os seus direitos** e a contribuição entra sob a [Apache-2.0](LICENSE) do projeto.
-Para isso usamos o *Developer Certificate of Origin* ([texto em `DCO`](DCO)): ao assinar o commit você declara
-que tem o direito de enviá-lo sob essa licença.
+Não há cessão de direitos: **você continua dono do que escreveu**. Ao enviar qualquer contribuição (código, teste,
+texto, arte) você concorda que:
 
-Todo commit precisa da linha `Signed-off-by: Nome <e-mail>`:
+1. **Licença:** você concede a Evandro de Sousa Reis, titular principal do projeto, e a quem receber o projeto dele,
+   uma licença perpétua, mundial, gratuita e irrevogável para usar, copiar, alterar, distribuir e sublicenciar a sua
+   contribuição **sob a [Apache-2.0](LICENSE)**, inclusive em produtos comerciais e com interface fechada. Mudar a
+   licença do projeto exige o consentimento por escrito dos colaboradores relevantes (veja `MAINTAINERS.md`).
+2. **Originalidade:** o que você enviar é seu, ou de terceiros com licença compatível (avise qual). Vale o
+   *Developer Certificate of Origin* ([texto em `DCO`](DCO)).
+3. **Crédito:** seu nome entra na lista de colaboradores, se você quiser.
+4. **Sem vínculo:** a colaboração é voluntária e sem remuneração.
+
+Para registrar o aceite, todo commit leva a linha `Signed-off-by: Nome <e-mail>` e o primeiro PR traz a frase
+**"Li e concordo com o termo de colaboração."**
 
 ```
 git commit -s
@@ -17,8 +26,6 @@ git commit -s
 
 O CI recusa PR com commit sem assinatura. **Use um e-mail que possa ficar público para sempre**
 (o noreply do GitHub serve: `ID+usuario@users.noreply.github.com`), porque o histórico é público e permanente.
-
-A licença permite que quem mantém o projeto use o núcleo, junto com interfaces fechadas, em produtos comerciais.
 
 ## 2. Antes de abrir o PR
 

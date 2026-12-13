@@ -6,3 +6,4 @@
 - [ ] mexeu em protocolo/setas? **testado na moto** (descreva): 
 - [ ] sem dado pessoal em teste, log ou fixture
 - [ ] commits assinados (`git commit -s`)
+- [ ] primeiro PR: escrevi "Li e concordo com o termo de colaboração." (veja `CONTRIBUTING.md`, seção 1)
