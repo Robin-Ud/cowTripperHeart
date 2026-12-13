@@ -15,8 +15,7 @@
 Conta como relevante, para mudar a licença:
 1. o **titular principal** e o **mantenedor**, sempre;
 2. quem for autor de **5% ou mais das linhas do código vivo** na `main` (`git blame`, ignorando testes gerados,
-   arquivos de build e documentação);
-3. quem tiver **10 ou mais commits mesclados** na `main`.
+   arquivos de build e documentação).
 
 Quem ficou abaixo disso não tem voto, mas é avisado por escrito e pode pedir a remoção do seu trecho antes da mudança.
 A lista de relevantes é conferida e registrada neste arquivo no momento da mudança, não antes.
